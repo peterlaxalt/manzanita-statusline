@@ -139,7 +139,7 @@ process.stdin.on('end', () => {
     // Fill the gap with packed bullets, one space each side: the first ctxPct% lit in the context color, the rest grey
     const nb = Math.max(0, gap - 2);
     const lit = Math.round(nb * ctxPct / 100);
-    const fill = ` \x1b[${color(ctxPct)}m${'•'.repeat(lit)}\x1b[38;5;240m${'•'.repeat(nb - lit)}\x1b[0m `;
+    const fill = ` \x1b[${color(ctxPct)}m${'●'.repeat(lit)}\x1b[38;5;240m${'•'.repeat(nb - lit)}\x1b[0m `;
     process.stdout.write(`${left}${fill}${right}`);
   } catch (e) {
     // Silent fail - don't break statusline on parse errors
