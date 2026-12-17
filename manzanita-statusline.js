@@ -94,18 +94,6 @@ process.stdin.on('end', () => {
       }
     }
 
-    // GSD update available?
-    let gsdUpdate = '';
-    const cacheFile = path.join(homeDir, '.claude', 'cache', 'gsd-update-check.json');
-    if (fs.existsSync(cacheFile)) {
-      try {
-        const cache = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-        if (cache.update_available) {
-          gsdUpdate = '\x1b[33m⬆ /gsd:update\x1b[0m • ';
-        }
-      } catch (e) {}
-    }
-
     // Cute emoji, fixed for the whole session (hash of session_id)
     const EMOJI = ['🐱','🐶','🐰','🦊','🐼','🐨','🐸','🐥','🦄','🐙','🐝','🐢','🦔','🐧','🌸','🍓','🍡','🧁','🌈','⭐'];
     let h = 0; for (const c of session) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -135,20 +123,18 @@ process.stdin.on('end', () => {
       [r, g, bl] = [r, g, bl].map(v => Math.round(v + (255 - v) * t));
       return `\x1b[${b ? '1;' : ''}38;2;${r};${g};${bl}m${c}`;
     }).join('') + '\x1b[0m';
-    // Left: rainbow label. Right: meters, pushed to the edge using the width Claude Code passes in $COLUMNS
-    const left = `${gsdUpdate}${rainbow}`;
     // Context: number only on the right; the bullet run between label and meters IS its bar
     const context = contextMeter(ctxPct, 0);
     const right = `${ansiColor(context.color)}${context.pct}%\x1b[0m` + ctx;
     const vis = t => [...t.replace(/\x1b\[[0-9;]*m/g, '')].reduce((n, c) => n + (/\p{Extended_Pictographic}/u.test(c) ? 2 : 1), 0);
     const cols = parseInt(process.env.COLUMNS, 10);
-    const gap = cols > 0 ? cols - vis(left) - vis(right) - 4 : 0; // Claude Code indents the line and clips 4 cols short of $COLUMNS
+    const gap = cols > 0 ? cols - vis(rainbow) - vis(right) - 4 : 0; // Claude Code indents the line and clips 4 cols short of $COLUMNS
     // Fill the available gap with the staged context dots, with one space on each side.
     const nb = Math.max(0, gap - 2);
     const dots = contextMeter(ctxPct, nb).dots
       .map(dot => ansiColor(dot.color) + dot.value).join('');
     const fill = ` ${dots}\x1b[0m `;
-    process.stdout.write(`${left}${fill}${right}`);
+    process.stdout.write(`${rainbow}${fill}${right}`);
   } catch (e) {
     // Silent fail - don't break statusline on parse errors
   }
