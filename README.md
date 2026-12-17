@@ -3,13 +3,13 @@
 A rainbow terminal footer for Claude Code and Codex CLI.
 
 ```
-opus 5.5 • pie ●●●●••••••••••••••• 14% • 48% ▌▌▌▌▌
+opus 5.5 • pie ●○········ 14% • 48% ▌▌▌▌▌
 ```
 
 - The model and folder sit on the left. Claude Code also shows the active task when available.
-- The context meter uses large `●` for used space and small gray `•` for the rest. Claude Code fills the available width and scales to its 80% compaction point. Codex uses a compact eight-dot meter and the percentage reported by the current thread, starting at 0% until usage is available. The footer stays on one row and puts spare columns before the weekly meter. As the pane narrows, Codex can clip the label and context meter to keep weekly usage visible.
+- The context meter fills one dot at a time through `· ∘ • ○ ◔ ◑ ◕ ●`. Empty dots stay gray. Occupied dots brighten at each stage and use green below 75%, amber from 75% to 89%, and red from 90%. Claude Code fills the available width and scales to its 80% compaction point. Codex uses a ten-dot meter and the percentage reported by the current thread, starting at 0% until usage is available. The footer stays on one row and puts spare columns before the weekly meter. As the pane narrows, Codex can clip the label and context meter to keep weekly usage visible.
 - The five-bar meter shows the share of the weekly allowance used when the client reports it.
-- Meters are green below 63%, yellow up to 80%, orange up to 94%, and red with 💀 from 95%. Claude Code also blinks red.
+- The weekly meter is green below 63%, yellow up to 80%, orange up to 94%, and red with 💀 from 95%. Claude Code also blinks red.
 
 ## Install
 

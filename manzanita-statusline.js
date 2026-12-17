@@ -5,6 +5,12 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const contextMeter = require('./manzanita-context-meter');
+
+const ansiColor = hex => {
+  const rgb = hex.slice(1).match(/../g).map(part => parseInt(part, 16));
+  return `\x1b[38;2;${rgb.join(';')}m`;
+};
 
 // Read JSON from stdin
 // 5 dots: ● full, ◐ half, ○ empty
@@ -132,14 +138,16 @@ process.stdin.on('end', () => {
     // Left: rainbow label. Right: meters, pushed to the edge using the width Claude Code passes in $COLUMNS
     const left = `${gsdUpdate}${rainbow}`;
     // Context: number only on the right; the bullet run between label and meters IS its bar
-    const right = `\x1b[${color(ctxPct)}m${ctxPct >= 95 ? '💀 ' : ''}${ctxPct}%\x1b[0m` + ctx;
+    const context = contextMeter(ctxPct, 0);
+    const right = `${ansiColor(context.color)}${context.pct}%\x1b[0m` + ctx;
     const vis = t => [...t.replace(/\x1b\[[0-9;]*m/g, '')].reduce((n, c) => n + (/\p{Extended_Pictographic}/u.test(c) ? 2 : 1), 0);
     const cols = parseInt(process.env.COLUMNS, 10);
     const gap = cols > 0 ? cols - vis(left) - vis(right) - 4 : 0; // Claude Code indents the line and clips 4 cols short of $COLUMNS
-    // Fill the gap with packed bullets, one space each side: the first ctxPct% lit in the context color, the rest grey
+    // Fill the available gap with the staged context dots, with one space on each side.
     const nb = Math.max(0, gap - 2);
-    const lit = Math.round(nb * ctxPct / 100);
-    const fill = ` \x1b[${color(ctxPct)}m${'●'.repeat(lit)}\x1b[38;5;240m${'•'.repeat(nb - lit)}\x1b[0m `;
+    const dots = contextMeter(ctxPct, nb).dots
+      .map(dot => ansiColor(dot.color) + dot.value).join('');
+    const fill = ` ${dots}\x1b[0m `;
     process.stdout.write(`${left}${fill}${right}`);
   } catch (e) {
     // Silent fail - don't break statusline on parse errors

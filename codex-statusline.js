@@ -1,6 +1,7 @@
 // Manzanita's Codex footer, served over newline-delimited MCP on stdio.
 const path = require('node:path');
 const readline = require('node:readline');
+const contextMeter = require('./manzanita-context-meter');
 
 const uri = 'ui://manzanita-statusline/footer';
 const tool = {
@@ -19,24 +20,19 @@ const text = (value, color) => ({
 const rainbow = ['#ff7777', '#ffad66', '#e5db61', '#70df9b', '#71d7ec', '#9caaff', '#d69dff'];
 const gray = '#767676';
 
-function meter(value, length, full, empty) {
+function weeklyMeter(value) {
   if (!Number.isFinite(value)) return [];
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   const color = pct < 63 ? 'green' : pct < 81 ? 'yellow' : pct < 95 ? '#ff8700' : 'red';
-  const lit = Math.round(length * pct / 100);
-  // Keep the weekly bars and percentage together so the row reserves their width.
-  const weekly = full === empty;
-  const spacing = weekly ? '\u00a0' : ' ';
-  const span = (value, color) => weekly
-    ? { type: 'text', props: { color }, children: [value] }
-    : text(value, color);
+  const lit = Math.round(5 * pct / 100);
+  // Nonbreaking spaces keep the weekly bars and percentage together.
+  const span = (value, color) => ({ type: 'text', props: { color }, children: [value] });
   return [{
     type: 'text',
-    props: weekly ? {} : { preserveWhitespace: true, maxLines: 1 },
     children: [
-      span(full.repeat(lit), color),
-      span(empty.repeat(length - lit), gray),
-      span(`${spacing}${pct >= 95 ? `💀${spacing}` : ''}${pct}%`, color),
+      span('▌'.repeat(lit), color),
+      span('▌'.repeat(5 - lit), gray),
+      span(`\u00a0${pct >= 95 ? '💀\u00a0' : ''}${pct}%`, color),
     ],
   }];
 }
@@ -52,7 +48,7 @@ function render(state) {
     return text(label.slice(start, end).join(''), color);
   });
 
-  const contextUsed = thread?.usage?.context?.used_percentage;
+  const context = contextMeter(thread?.usage?.context?.used_percentage, 10);
   const limits = state?.account?.rate_limits ?? [];
   const codexLimit = limits.find(limit => limit.limit_id === 'codex') ?? limits[0];
   const weekly = [codexLimit?.primary_limit, codexLimit?.secondary_limit]
@@ -63,9 +59,16 @@ function render(state) {
     props: { gap: 1, wrap: 'nowrap' },
     children: [
       { type: 'text', props: { preserveWhitespace: true, maxLines: 1 }, children: segments },
-      ...meter(Number.isFinite(contextUsed) ? contextUsed : 0, 8, '●', '•'),
+      {
+        type: 'text',
+        props: { preserveWhitespace: true, maxLines: 1 },
+        children: [
+          ...context.dots.map(dot => text(dot.value, dot.color)),
+          text(` ${context.pct}%`, context.color),
+        ],
+      },
       { type: 'spacer' },
-      ...meter(weekly?.used_percent, 5, '▌', '▌'),
+      ...weeklyMeter(weekly?.used_percent),
     ],
   };
 }

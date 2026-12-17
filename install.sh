@@ -11,6 +11,7 @@ esac
 install_claude() {
   mkdir -p "$HOME/.claude/hooks"
   cp "$here/manzanita-statusline.js" "$HOME/.claude/hooks/manzanita-statusline.js"
+  cp "$here/manzanita-context-meter.js" "$HOME/.claude/hooks/manzanita-context-meter.js"
   node -e '
 const fs = require("fs"), f = process.env.HOME + "/.claude/settings.json";
 const s = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : {};
@@ -27,6 +28,7 @@ install_codex() {
   mkdir -p "$codex_dir/hooks"
   codex_dir="$(cd "$codex_dir" && pwd -P)"
   cp "$here/codex-statusline.js" "$codex_dir/hooks/codex-statusline.js"
+  cp "$here/manzanita-context-meter.js" "$codex_dir/hooks/manzanita-context-meter.js"
   codex mcp add manzanita-statusline -- "$(command -v node)" "$codex_dir/hooks/codex-statusline.js"
   echo "In a new Codex session, open /statusline and choose Manzanita as the provider."
 }
