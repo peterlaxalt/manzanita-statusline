@@ -1,9 +1,9 @@
-// Each dot has seven visible stages, from a ring to solid fill.
-const glyphs = '·∘•○◔◑◕●';
+// Each dot has five visible stages, from a ring to solid fill.
+const glyphs = '·∘•○◑●';
 const colors = {
-  green: ['#484848', '#365C42', '#40834E', '#449657', '#49AD60', '#50C96C', '#59DC79', '#65ED87'],
-  amber: ['#484848', '#605438', '#826D39', '#A58A40', '#C3A048', '#D9B34F', '#EDC45B', '#FFD36A'],
-  red: ['#484848', '#633B39', '#85433E', '#A74C44', '#C7584E', '#DF6459', '#F57165', '#FF8073'],
+  green: ['#484848', '#365C42', '#40834E', '#449657', '#50C96C', '#65ED87'],
+  amber: ['#484848', '#605438', '#826D39', '#A58A40', '#D9B34F', '#FFD36A'],
+  red: ['#484848', '#633B39', '#85433E', '#A74C44', '#DF6459', '#FF8073'],
 };
 
 module.exports = function contextMeter(value, length) {
