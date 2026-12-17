@@ -24,13 +24,19 @@ function meter(value, length, full, empty) {
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   const color = pct < 63 ? 'green' : pct < 81 ? 'yellow' : pct < 95 ? '#ff8700' : 'red';
   const lit = Math.round(length * pct / 100);
+  // Keep the weekly bars and percentage together so the row reserves their width.
+  const weekly = full === empty;
+  const spacing = weekly ? '\u00a0' : ' ';
+  const span = (value, color) => weekly
+    ? { type: 'text', props: { color }, children: [value] }
+    : text(value, color);
   return [{
     type: 'text',
-    props: { preserveWhitespace: true },
+    props: weekly ? {} : { preserveWhitespace: true, maxLines: 1 },
     children: [
-      text(full.repeat(lit), color),
-      text(empty.repeat(length - lit), gray),
-      text(` ${pct >= 95 ? '💀 ' : ''}${pct}%`, color),
+      span(full.repeat(lit), color),
+      span(empty.repeat(length - lit), gray),
+      span(`${spacing}${pct >= 95 ? `💀${spacing}` : ''}${pct}%`, color),
     ],
   }];
 }
@@ -54,10 +60,11 @@ function render(state) {
 
   return {
     type: 'row',
-    props: { gap: 1, rowGap: 0, wrap: 'wrap', justify: 'between' },
+    props: { gap: 1, wrap: 'nowrap' },
     children: [
-      { type: 'text', props: { preserveWhitespace: true }, children: segments },
-      ...meter(Number.isFinite(contextUsed) ? contextUsed : 0, 20, '●', '•'),
+      { type: 'text', props: { preserveWhitespace: true, maxLines: 1 }, children: segments },
+      ...meter(Number.isFinite(contextUsed) ? contextUsed : 0, 8, '●', '•'),
+      { type: 'spacer' },
       ...meter(weekly?.used_percent, 5, '▌', '▌'),
     ],
   };
