@@ -7,7 +7,7 @@ opus 5.5 • pie ●●●●••••••••••••••• 14% �
 ```
 
 - The model and folder sit on the left. Claude Code also shows the active task when available.
-- The context meter uses large `●` for used space and small gray `•` for the rest. Claude Code fills the available width and scales to its 80% compaction point. Codex uses a 20-dot meter and the percentage reported by the current thread.
+- The context meter uses large `●` for used space and small gray `•` for the rest. Claude Code fills the available width and scales to its 80% compaction point. Codex uses a 20-dot meter and the percentage reported by the current thread, starting at 0% until usage is available.
 - The five-bar meter shows the share of the weekly allowance used when the client reports it.
 - Meters are green below 63%, yellow up to 80%, orange up to 94%, and red with 💀 from 95%. Claude Code also blinks red.
 

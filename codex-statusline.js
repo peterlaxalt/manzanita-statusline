@@ -46,7 +46,7 @@ function render(state) {
     return text(label.slice(start, end).join(''), color);
   });
 
-  const context = thread?.usage?.context;
+  const contextUsed = thread?.usage?.context?.used_percentage;
   const limits = state?.account?.rate_limits ?? [];
   const codexLimit = limits.find(limit => limit.limit_id === 'codex') ?? limits[0];
   const weekly = [codexLimit?.primary_limit, codexLimit?.secondary_limit]
@@ -57,7 +57,7 @@ function render(state) {
     props: { gap: 1, rowGap: 0, wrap: 'wrap', justify: 'between' },
     children: [
       { type: 'text', props: { preserveWhitespace: true }, children: segments },
-      ...meter(context?.used_percentage, 20, '●', '•'),
+      ...meter(Number.isFinite(contextUsed) ? contextUsed : 0, 20, '●', '•'),
       ...meter(weekly?.used_percent, 5, '▌', '▌'),
     ],
   };
